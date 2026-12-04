@@ -1,7 +1,8 @@
 package com.example.doctorappointment.Controller;
 
-import com.example.doctorappointment.model.Appointment;
 import com.example.doctorappointment.dto.AppointmentRequest;
+import com.example.doctorappointment.dto.AppointmentResponse;
+import com.example.doctorappointment.model.Appointment;
 import com.example.doctorappointment.services.AppointmentService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -15,11 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/appointments")
 public class AppointmentController {
+
     private final AppointmentService appointmentService;
 
     public AppointmentController(AppointmentService appointmentService) {
@@ -27,34 +28,47 @@ public class AppointmentController {
     }
 
     @PostMapping("/book")
-    public Map<String, Object> bookAppointment(@RequestBody AppointmentRequest request) {
-        Appointment appointment = appointmentService.bookAppointment(request);
-        return Map.of(
-                "appointmentId", appointment.getId(),
-                "doctorId", appointment.getDoctor().getId(),
-                "date", appointment.getDate(),
-                "startTime", appointment.getStartTime(),
-                "status", appointment.getAppointmentStatus()
-        );
+    public AppointmentResponse bookAppointment(@RequestBody AppointmentRequest request) {
+        return toResponse(appointmentService.bookAppointment(request));
     }
 
     @PatchMapping("/{appointmentId}/cancel")
-    public Map<String, Object> cancelAppointment(@PathVariable Long appointmentId) {
-        Appointment appointment = appointmentService.cancelAppointment(appointmentId);
-        return Map.of(
-                "appointmentId", appointment.getId(),
-                "status", appointment.getAppointmentStatus()
-        );
+    public AppointmentResponse cancelAppointment(@PathVariable Long appointmentId) {
+        return toResponse(appointmentService.cancelAppointment(appointmentId));
+    }
+
+    @PatchMapping("/{appointmentId}/confirm-payment")
+    public AppointmentResponse confirmPayment(@PathVariable Long appointmentId) {
+        return toResponse(appointmentService.confirmPayment(appointmentId));
     }
 
     @GetMapping("/available-slots")
-    public List<LocalTime> getAvailableSlots(@RequestParam Long id ,@RequestParam LocalDate date){
-        return appointmentService.getAvailableSlots(id , date);
+    public List<LocalTime> getAvailableSlots(
+            @RequestParam Long doctorId,
+            @RequestParam LocalDate date) {
+        return appointmentService.getAvailableSlots(doctorId, date);
     }
 
     @GetMapping("/doctor")
-    public List<Appointment> getAppointments(@RequestParam Long doctorId) {
-        return appointmentService.getAppointmentsByDoctorId(doctorId);
+    public List<AppointmentResponse> getAppointments(@RequestParam Long doctorId) {
+        return appointmentService.getAppointmentsByDoctorId(doctorId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
+    private AppointmentResponse toResponse(Appointment appointment) {
+        Long patientId = appointment.getPatient() == null
+                ? null
+                : appointment.getPatient().getId();
+
+        return new AppointmentResponse(
+                appointment.getId(),
+                appointment.getDoctor().getId(),
+                patientId,
+                appointment.getDate(),
+                appointment.getStartTime(),
+                appointment.getAppointmentStatus()
+        );
+    }
 }
