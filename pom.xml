@@ -94,6 +94,15 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Native Windows library required for SQL Server Windows Authentication. -->
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc_auth</artifactId>
+            <version>13.4.0.x64</version>
+            <type>dll</type>
+            <scope>runtime</scope>
+        </dependency>
+
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>

@@ -2,11 +2,12 @@
 
 ## Run locally
 
-This project connects to SQL Server. Set the database password in PowerShell, then start the application:
+This project connects to the local SQL Server Express instance using Windows Authentication. It uses the Windows account that starts the app, so no SQL username or password is needed. The account must have access to the `doctor_appointment` database.
+
+After importing or reloading the Maven project in IntelliJ, run `DoctorAppointmentApplication`. Maven downloads Microsoft's Windows authentication library, and the application loads it at startup.
+
+You can also start the app with:
 
 ```powershell
-$env:DB_PASSWORD = "your SQL Server password"
 .\mvnw.cmd spring-boot:run
 ```
-
-The database username defaults to `appuser`. To use another username, set `DB_USERNAME` before starting the app.

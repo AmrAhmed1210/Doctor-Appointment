@@ -2,7 +2,9 @@
 package com.example.doctorappointment.repositories;
 
 import com.example.doctorappointment.model.Appointment;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -21,16 +23,16 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     List<Appointment> findByDoctorIdAndDate(Long doctorId, LocalDate date);
 
-    @Query(value = "SELECT * FROM appointments " +
-            "WHERE doctor_id = :doctorId AND date = :date " +
-            "AND start_time = CONVERT(time, :startTime)", nativeQuery = true)
-    Optional<Appointment> findByDoctorIdAndDateAndStartTime(
-            @Param("doctorId")
-            Long doctorId,
-            @Param("date")
-            LocalDate date,
-            @Param("startTime")
-            LocalTime startTime
+    //=============findAppointmentWithLock==========//
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM Appointment a " +
+            "WHERE a.doctor.id = :doctorId " +
+            "AND a.date = :date " +
+            "AND a.startTime = :startTime")
+    Optional<Appointment> findAppointmentWithLock(
+            @Param("doctorId") Long doctorId,
+            @Param("date") LocalDate date,
+            @Param("startTime") LocalTime startTime
     );
 
     @Query(value = "SELECT CAST(CASE WHEN EXISTS (" +
@@ -59,5 +61,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
             @Param("startTime")
             LocalTime startTime
     );
+
 
 }

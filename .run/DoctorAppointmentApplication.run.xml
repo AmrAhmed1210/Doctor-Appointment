@@ -1,0 +1,11 @@
+﻿<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="DoctorAppointmentApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="doctor-appointment" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.example.doctorappointment.DoctorAppointmentApplication" />
+    <option name="VM_PARAMETERS" value="-Djava.library.path=C:\Users\O.R\.m2\repository\com\microsoft\sqlserver\mssql-jdbc_auth\13.4.0.x64" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+      <option name="Spring Boot" enabled="true" />
+    </method>
+  </configuration>
+</component>
