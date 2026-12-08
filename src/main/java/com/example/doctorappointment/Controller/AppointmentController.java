@@ -1,7 +1,7 @@
 package com.example.doctorappointment.Controller;
 
-import com.example.doctorappointment.dto.AppointmentRequest;
-import com.example.doctorappointment.dto.AppointmentResponse;
+import com.example.doctorappointment.dto.appointment.AppointmentRequest;
+import com.example.doctorappointment.dto.appointment.AppointmentResponse;
 import com.example.doctorappointment.model.Appointment;
 import com.example.doctorappointment.services.AppointmentService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,9 +58,11 @@ public class AppointmentController {
     }
 
     private AppointmentResponse toResponse(Appointment appointment) {
-        Long patientId = appointment.getPatient() == null
-                ? null
-                : appointment.getPatient().getId();
+        Long patientId = null;
+
+        if (appointment.getPatient() != null) {
+            patientId = appointment.getPatient().getId();
+        }
 
         return new AppointmentResponse(
                 appointment.getId(),

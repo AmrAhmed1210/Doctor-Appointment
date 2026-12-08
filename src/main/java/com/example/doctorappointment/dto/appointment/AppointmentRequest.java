@@ -1,4 +1,4 @@
-package com.example.doctorappointment.dto;
+package com.example.doctorappointment.dto.appointment;
 
 import lombok.Getter;
 import lombok.Setter;

@@ -28,6 +28,9 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false)
+    private String phoneNumber;
+
     @OneToMany
     @JoinColumn(name = "patient")
     private List<Appointment> appointments;

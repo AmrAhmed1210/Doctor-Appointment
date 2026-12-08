@@ -1,6 +1,6 @@
 package com.example.doctorappointment.services;
 
-import com.example.doctorappointment.dto.AppointmentRequest;
+import com.example.doctorappointment.dto.appointment.AppointmentRequest;
 import com.example.doctorappointment.model.Appointment;
 import com.example.doctorappointment.model.Doctor;
 import com.example.doctorappointment.model.Enum.AppointmentStatus;
