@@ -5,6 +5,7 @@ import com.example.doctorappointment.dto.user.UserRequest;
 import com.example.doctorappointment.dto.user.UserResponse;
 import com.example.doctorappointment.dto.user.UserUpdateRequest;
 import com.example.doctorappointment.services.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +30,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public UserResponse registerPatient(@RequestBody UserRequest request) {
+    public UserResponse registerPatient(@Valid @RequestBody UserRequest request) {
         return userService.registerPatient(request);
     }
 

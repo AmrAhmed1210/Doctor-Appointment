@@ -25,10 +25,11 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     //=============findAppointmentWithLock==========//
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT a FROM Appointment a " +
-            "WHERE a.doctor.id = :doctorId " +
-            "AND a.date = :date " +
-            "AND a.startTime = :startTime")
+    @Query(value = "SELECT * FROM appointments " +
+            "WHERE doctor_id = :doctorId " +
+            "AND [date] = :date " +
+            "AND CONVERT(time, start_time) = CONVERT(time, :startTime)",
+            nativeQuery = true)
     Optional<Appointment> findAppointmentWithLock(
             @Param("doctorId") Long doctorId,
             @Param("date") LocalDate date,
@@ -37,7 +38,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     @Query(value = "SELECT CAST(CASE WHEN EXISTS (" +
             "SELECT 1 FROM appointments WHERE doctor_id = :doctorId " +
-            "AND date = :date AND start_time = CONVERT(time, :startTime)" +
+            "AND date = :date AND CONVERT(time, start_time) = CONVERT(time, :startTime)" +
             ") THEN 1 ELSE 0 END AS bit)", nativeQuery = true)
     boolean existsByDoctorIdAndDateAndStartTime(
             @Param("doctorId")
@@ -50,7 +51,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     @Query(value = "SELECT CAST(CASE WHEN EXISTS (" +
             "SELECT 1 FROM appointments WHERE doctor_id = :doctorId " +
-            "AND date = :date AND start_time = CONVERT(time, :startTime) " +
+            "AND date = :date AND CONVERT(time, start_time) = CONVERT(time, :startTime) " +
             "AND appointment_status <> 'CANCELLED'" +
             ") THEN 1 ELSE 0 END AS bit)", nativeQuery = true)
     boolean existsNonCancelledAppointmentAtTime(
