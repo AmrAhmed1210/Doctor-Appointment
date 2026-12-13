@@ -2,9 +2,7 @@
 package com.example.doctorappointment.repositories;
 
 import com.example.doctorappointment.model.Appointment;
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -24,8 +22,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findByDoctorIdAndDate(Long doctorId, LocalDate date);
 
     //=============findAppointmentWithLock==========//
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query(value = "SELECT * FROM appointments " +
+    @Query(value = "SELECT * FROM appointments WITH (UPDLOCK, HOLDLOCK, ROWLOCK) " +
             "WHERE doctor_id = :doctorId " +
             "AND [date] = :date " +
             "AND CONVERT(time, start_time) = CONVERT(time, :startTime)",

@@ -1,6 +1,7 @@
 package com.example.doctorappointment.services;
 
 import com.example.doctorappointment.dto.doctor.DoctorRequest;
+import com.example.doctorappointment.exception.ResourceNotFoundException;
 import com.example.doctorappointment.model.Doctor;
 import com.example.doctorappointment.model.Enum.Role;
 import com.example.doctorappointment.repositories.DoctorRepository;
@@ -44,7 +45,7 @@ public class DoctorService {
 
     public Doctor getDoctorById(Long doctorId) {
         return doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new IllegalArgumentException("Doctor not found with ID: " + doctorId));
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found with ID: " + doctorId));
     }
 
     public List<Doctor> getDoctorsBySpecialty(String specialty) {
