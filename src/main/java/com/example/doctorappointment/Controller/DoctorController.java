@@ -31,11 +31,14 @@ public class DoctorController {
     }
 
     @GetMapping
-    public List<DoctorResponse> getDoctors(
-            @RequestParam(required = false) String specialty) {
-        List<Doctor> doctors = specialty == null
-                ? doctorService.getDoctors()
-                : doctorService.getDoctorsBySpecialty(specialty);
+    public List<DoctorResponse> getDoctors(@RequestParam(required = false) String specialty) {
+        List<Doctor> doctors;
+
+        if (specialty == null) {
+            doctors = doctorService.getDoctors();
+        } else {
+            doctors = doctorService.getDoctorsBySpecialty(specialty);
+        }
         return doctors.stream().map(this::toResponse).toList();
     }
 

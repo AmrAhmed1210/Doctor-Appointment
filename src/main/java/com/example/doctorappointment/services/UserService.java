@@ -3,6 +3,7 @@ package com.example.doctorappointment.services;
 import com.example.doctorappointment.dto.user.UserRequest;
 import com.example.doctorappointment.dto.user.UserResponse;
 import com.example.doctorappointment.dto.user.UserUpdateRequest;
+import com.example.doctorappointment.exception.ResourceNotFoundException;
 import com.example.doctorappointment.model.Enum.Role;
 import com.example.doctorappointment.model.User;
 import com.example.doctorappointment.repositories.UserRepository;
@@ -48,7 +49,7 @@ public class UserService {
 
     public UserResponse getUserById(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
 
         return new UserResponse(
                 user.getId(),
@@ -83,7 +84,7 @@ public class UserService {
         }
 
         User user = userRepository.findById(userId)
-                .orElseThrow(()-> new IllegalArgumentException("User not found with ID: " + userId) );
+                .orElseThrow(()-> new ResourceNotFoundException("User not found with ID: " + userId) );
 
         user.setName(request.getName().trim());
         user.setEmail(email);
@@ -109,7 +110,7 @@ public class UserService {
         }
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
 
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
@@ -117,7 +118,7 @@ public class UserService {
 
     public void deleteUser(Long userId) {
         if (!userRepository.existsById(userId)) {
-            throw new IllegalArgumentException("User not found with ID: " + userId);
+            throw new ResourceNotFoundException("User not found with ID: " + userId);
         }
         userRepository.deleteById(userId);
     }

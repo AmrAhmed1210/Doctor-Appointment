@@ -1,6 +1,8 @@
 package com.example.doctorappointment.services;
 
 import com.example.doctorappointment.dto.appointment.AppointmentRequest;
+import com.example.doctorappointment.exception.AppointmentConflictException;
+import com.example.doctorappointment.exception.ResourceNotFoundException;
 import com.example.doctorappointment.model.Appointment;
 import com.example.doctorappointment.model.Doctor;
 import com.example.doctorappointment.model.Enum.AppointmentStatus;
@@ -12,9 +14,7 @@ import com.example.doctorappointment.repositories.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -64,7 +64,7 @@ public class AppointmentService {
         LocalTime slotStart = doctor.getWorkStart();
 
         while (slotStart.plusMinutes(doctor.getSlotMinutes()).compareTo(doctor.getWorkEnd()) <= 0) {
-            if (isSlotAvailable(slotStart, appointments)) {
+            if (isSlotAvailable(slotStart, appointments) && isSlotInFuture(date, slotStart)) {
                 availableSlots.add(slotStart);
             }
             slotStart = slotStart.plusMinutes(doctor.getSlotMinutes());
@@ -78,7 +78,7 @@ public class AppointmentService {
         Appointment appointment = getAppointment(appointmentId);
 
         if (appointment.getAppointmentStatus() == AppointmentStatus.COMPLETED) {
-            throw new IllegalStateException("A completed appointment cannot be cancelled");
+            throw new AppointmentConflictException("A completed appointment cannot be cancelled");
         }
 
         appointment.setAppointmentStatus(AppointmentStatus.CANCELLED);
@@ -89,7 +89,7 @@ public class AppointmentService {
         Appointment appointment = getAppointment(appointmentId);
 
         if (appointment.getAppointmentStatus() != AppointmentStatus.PENDING) {
-            throw new IllegalStateException("Only pending appointments can be confirmed");
+            throw new AppointmentConflictException("Only pending appointments can be confirmed");
         }
 
         appointment.setAppointmentStatus(AppointmentStatus.BOOKED);
@@ -104,12 +104,12 @@ public class AppointmentService {
     // Lookups
     private Doctor getDoctor(Long doctorId) {
         return doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new IllegalArgumentException("Doctor not found: " + doctorId));
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found: " + doctorId));
     }
 
     private User getPatient(Long patientId) {
         User patient = userRepository.findById(patientId)
-                .orElseThrow(() -> new IllegalArgumentException("Patient not found: " + patientId));
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found: " + patientId));
 
         if (patient.getRole() != Role.PATIENT) {
             throw new IllegalArgumentException("The selected user is not a patient");
@@ -120,14 +120,19 @@ public class AppointmentService {
 
     private Appointment getAppointment(Long appointmentId) {
         return appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new IllegalArgumentException("Appointment not found: " + appointmentId));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found: " + appointmentId));
     }
 
-    // Booking validation and helpers
     private void validateBookingRequest(AppointmentRequest request) {
         if (request == null || request.getDoctorId() == null || request.getPatientId() == null
                 || request.getDate() == null || request.getStartTime() == null) {
             throw new IllegalArgumentException("Doctor ID, patient ID, date, and start time are required");
+        }
+
+        LocalDateTime bookingDateTime = LocalDateTime.of(request.getDate(), request.getStartTime());
+
+        if (bookingDateTime.isBefore(LocalDateTime.now( ZoneId.of("Africa/Cairo")))) {
+            throw new IllegalArgumentException("Booking date and time cannot be in the past");
         }
     }
 
@@ -165,7 +170,7 @@ public class AppointmentService {
 
     private Appointment reopenCancelledAppointment(Appointment appointment, User patient) {
         if (appointment.getAppointmentStatus() != AppointmentStatus.CANCELLED) {
-            throw new IllegalStateException("This appointment is already booked");
+            throw new AppointmentConflictException("This appointment is already booked");
         }
 
         appointment.setPatient(patient);
@@ -180,11 +185,17 @@ public class AppointmentService {
             boolean sameTime = slotStart.equals(appointment.getStartTime());
             boolean isNotCancelled = appointment.getAppointmentStatus() != AppointmentStatus.CANCELLED;
 
-            if (sameTime && isNotCancelled) {
+
+            if (sameTime && isNotCancelled)  {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private boolean isSlotInFuture(LocalDate date, LocalTime slotStart) {
+        LocalDateTime SlotDataTime = LocalDateTime.of(date, slotStart);
+        return SlotDataTime.isAfter(LocalDateTime.now(ZoneId.of("Africa/Cairo")));
     }
 }
