@@ -14,6 +14,4 @@ public class AppointmentRequest {
     private Long doctorId;
     private LocalDate date;
     private LocalTime startTime;
-    private Long patientId;
-
 }

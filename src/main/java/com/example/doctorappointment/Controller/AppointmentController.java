@@ -4,6 +4,7 @@ import com.example.doctorappointment.dto.appointment.AppointmentRequest;
 import com.example.doctorappointment.dto.appointment.AppointmentResponse;
 import com.example.doctorappointment.model.Appointment;
 import com.example.doctorappointment.services.AppointmentService;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,8 +29,11 @@ public class AppointmentController {
     }
 
     @PostMapping("/book")
-    public AppointmentResponse bookAppointment(@RequestBody AppointmentRequest request) {
-        return toResponse(appointmentService.bookAppointment(request));
+    public AppointmentResponse bookAppointment(@RequestBody AppointmentRequest request
+            , Authentication authentication) {
+        String email = authentication.getName();
+
+        return toResponse(appointmentService.bookAppointment(request, email));
     }
 
     @PatchMapping("/{appointmentId}/cancel")

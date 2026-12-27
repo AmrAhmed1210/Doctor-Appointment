@@ -37,11 +37,17 @@ public class AppointmentService {
 
     // Booking
     @Transactional
-    public Appointment bookAppointment(AppointmentRequest request) {
+    public Appointment bookAppointment(AppointmentRequest request, String email) {
+        User patient = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with email: " + email));
+
+        if (patient.getRole() != Role.PATIENT) {
+            throw new IllegalArgumentException("The authenticated user is not a patient");
+        }
+
         validateBookingRequest(request);
 
         Doctor doctor = getDoctor(request.getDoctorId());
-        User patient = getPatient(request.getPatientId());
         validateSlot(doctor, request.getStartTime());
 
         Optional<Appointment> existingAppointment = appointmentRepository
@@ -107,26 +113,15 @@ public class AppointmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor not found: " + doctorId));
     }
 
-    private User getPatient(Long patientId) {
-        User patient = userRepository.findById(patientId)
-                .orElseThrow(() -> new ResourceNotFoundException("Patient not found: " + patientId));
-
-        if (patient.getRole() != Role.PATIENT) {
-            throw new IllegalArgumentException("The selected user is not a patient");
-        }
-
-        return patient;
-    }
-
     private Appointment getAppointment(Long appointmentId) {
         return appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment not found: " + appointmentId));
     }
 
     private void validateBookingRequest(AppointmentRequest request) {
-        if (request == null || request.getDoctorId() == null || request.getPatientId() == null
+        if (request == null || request.getDoctorId() == null
                 || request.getDate() == null || request.getStartTime() == null) {
-            throw new IllegalArgumentException("Doctor ID, patient ID, date, and start time are required");
+            throw new IllegalArgumentException("Doctor ID, date, and start time are required");
         }
 
         LocalDateTime bookingDateTime = LocalDateTime.of(request.getDate(), request.getStartTime());

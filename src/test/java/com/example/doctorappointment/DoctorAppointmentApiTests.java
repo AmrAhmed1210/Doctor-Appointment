@@ -3,6 +3,7 @@ package com.example.doctorappointment;
 import com.example.doctorappointment.Controller.AppointmentController;
 import com.example.doctorappointment.Controller.DoctorController;
 import com.example.doctorappointment.Controller.UserController;
+import com.example.doctorappointment.dto.appointment.AppointmentRequest;
 import com.example.doctorappointment.dto.user.UserRequest;
 import com.example.doctorappointment.dto.user.UserResponse;
 import com.example.doctorappointment.exception.ResourceNotFoundException;
@@ -15,6 +16,8 @@ import com.example.doctorappointment.services.AppointmentService;
 import com.example.doctorappointment.services.DoctorService;
 import com.example.doctorappointment.services.UserService;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -26,6 +29,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -131,14 +135,21 @@ class DoctorAppointmentApiTests {
         appointment.setStartTime(LocalTime.of(9, 0));
         appointment.setAppointmentStatus(AppointmentStatus.PENDING);
 
-        when(appointmentService.bookAppointment(any())).thenReturn(appointment);
+        when(appointmentService.bookAppointment(
+                any(AppointmentRequest.class),
+                eq("amr@example.com")
+        )).thenReturn(appointment);
 
         mockMvc.perform(post("/api/appointments/book")
+                        .principal(new UsernamePasswordAuthenticationToken(
+                                "amr@example.com",
+                                null,
+                                List.of(new SimpleGrantedAuthority("ROLE_PATIENT"))
+                        ))
                         .contentType("application/json")
                         .content("""
                                 {
                                   "doctorId": 4,
-                                  "patientId": 5,
                                   "date": "2026-12-14",
                                   "startTime": "09:00:00"
                                 }
